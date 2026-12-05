@@ -4,18 +4,15 @@ A responsive web application and Android app to track daily food core and T1 hol
 
 ## ✨ Features
 
-- **Preloaded 35+ Products & Fry Food**: Exact items from physical temperature check sheets.
-- **Whole-Number Temperature Recording**: Formatted and recorded as whole numbers (e.g., 205°C, 88°C).
-- **⚡ 1-Tap Autofill**:
-  - Core temperatures randomized between **200°C and 210°C** (whole numbers).
-  - T1 holding temperatures randomized between **81°C and 100°C** (whole numbers).
-  - Individual product randomize dice buttons.
-- **✏️ Edit & Add Products**: Rename, change category, add new products, or delete items directly from the sheet.
-- **📅 Historical Date Search**: Search back any day to view or edit previous temperature logs.
-- **📥 PDF & CSV Reports**:
-  - Export printable A4 audit sheet with sign-off line.
-  - Export CSV spreadsheets for Excel and Google Sheets.
-- **💾 Auto-Sync**: Persistent storage in browser LocalStorage.
+- **Matches Onestop Daily**: same look as the staff task app (dark header, cards, orange accents, bottom navigation, light and dark themes), on phones, tablets and desktops.
+- **Fast real readings**: big number boxes for Core and T1 on every product; Enter jumps to the next box. Each reading is time-stamped.
+- **Pass / too low at a glance**: cards turn green or red against the safe minimums (Core 200°C and T1 81°C by default, changeable under Products).
+- **Corrective actions**: a reading below the minimum asks what was done (reheated, discarded, removed from sale…), and the day is flagged until it is filled in.
+- **Progress**: checked / still to check / need action, with filters and product search.
+- **History**: every saved day, with any that still need action highlighted.
+- **Products**: add, rename, recategorise or remove products.
+- **Exports**: printable A4 sheet (PDF) with corrective actions and signature lines, and CSV for one day or all days.
+- **Saves automatically** on the device (browser storage). Data from the previous version carries over.
 
 ---
 

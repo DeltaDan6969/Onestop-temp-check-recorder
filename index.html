@@ -1,1567 +1,885 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TempTracker - Daily Food Temperature Check Sheet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Temp Checks">
+  <title>Temp Checks · Onestop Canterbury</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <style>
+    /* Same design language as Onestop Daily (the staff task app). */
     :root {
-      --primary: #1B365D;
-      --primary-light: #2A4D80;
-      --primary-dark: #0F223D;
-      --secondary: #2E7D32;
-      --secondary-light: #E8F5E9;
-      --danger: #C62828;
-      --danger-light: #FFEBEE;
-      --warning: #E65100;
-      --warning-light: #FFF3E0;
-      --bg: #F4F6F9;
+      --bg: #F4F5F7;
       --surface: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --text-muted: #64748B;
-      --radius: 10px;
+      --subtle: #F9FAFB;
+      --header: #121212;
+      --nav: #11141B;
+      --orange: #F97316;
+      --orange-deep: #EA580C;
+      --orange-light: #FFF3E0;
+      --green: #16A34A;
+      --green-light: #F0FDF4;
+      --green-border: #BBF7D0;
+      --red: #DC2626;
+      --red-light: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #D97706;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --text: #111827;
+      --muted: #6B7280;
+      --radius: 16px;
+      --nav-h: 66px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0D1015;
+      --surface: #161A22;
+      --subtle: #1F2430;
+      --header: #080A0D;
+      --nav: #0B0D12;
+      --orange: #FB923C;
+      --orange-deep: #FB923C;
+      --orange-light: #3E2415;
+      --green: #4ADE80;
+      --green-light: #0E1D13;
+      --green-border: #1E4D2B;
+      --red: #F87171;
+      --red-light: #2A1215;
+      --red-border: #5B1F24;
+      --amber: #FBBF24;
+      --border: #2A313D;
+      --border-strong: #3E4756;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font); background: #0F1115; color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+    [data-theme="dark"] body { background: #060709; }
+    button, input, textarea, select { font-family: inherit; }
+    .material-icons { font-size: 20px; line-height: 1; }
+    [hidden] { display: none !important; }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 90px;
+    /* App shell: phone width, wider on tablets */
+    #app {
+      width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg);
+      position: relative; box-shadow: 0 0 50px rgba(0,0,0,.5);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px);
     }
+    @media (min-width: 820px) { #app { max-width: 980px; } }
 
+    /* Header */
     header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: white;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    }
-
-    .header-content {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-subtitle {
-      font-size: 0.8rem;
-      opacity: 0.85;
-      font-weight: 400;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-
-    .btn-light {
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
-    .btn-light:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-light);
-    }
-
-    .btn-success {
-      background: var(--secondary);
-      color: white;
-    }
-
-    .btn-success:hover {
-      background: #256628;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    .btn-danger:hover {
-      background: #B71C1C;
-    }
-
-    .btn-outline {
-      background: white;
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-outline:hover {
-      background: #F1F5F9;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 16px auto;
-      padding: 0 16px;
-    }
-
-    /* Date and Inspector bar */
-    .control-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      align-items: center;
-    }
-
-    .date-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .date-picker-input {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--primary);
-      background: white;
-    }
-
-    .inspector-input {
-      width: 100%;
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
-
-    /* Stats Grid */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .stats-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      text-align: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
-    }
-
-    .stat-value {
-      font-size: 1.4rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--primary);
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* Actions banner */
-    .autofill-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
-    }
-
-    .autofill-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    /* Filters & Search */
-    .filter-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      position: relative;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 10px 14px 10px 38px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-size: 0.9rem;
-      font-family: inherit;
-      background: white;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .category-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      width: 100%;
-    }
-
-    .pill {
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: white;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-
-    .pill.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-    }
-
-    /* Products Table / Cards */
-    .products-container {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .product-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 2.2fr 1.6fr 1.6fr auto;
-      align-items: center;
-      gap: 14px;
-      transition: box-shadow 0.15s ease;
-    }
-
-    .product-row:hover {
-      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-    }
-
-    .product-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .product-name-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .product-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .product-cat {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .edit-btn {
-      padding: 2px 7px;
-      font-size: 0.72rem;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: #F8FAFC;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .edit-btn:hover {
-      background: #E2E8F0;
-      color: var(--primary);
-    }
-
-    .temp-input-box {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .temp-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .input-group {
-      display: flex;
-      align-items: center;
-      position: relative;
-    }
-
-    .temp-input {
-      width: 100%;
-      padding: 7px 32px 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .temp-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.15);
-    }
-
-    .dice-btn {
-      position: absolute;
-      right: 4px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
-      padding: 4px;
-      border-radius: 4px;
-      opacity: 0.7;
-    }
-
-    .dice-btn:hover {
-      opacity: 1;
-      background: #E2E8F0;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .badge-pass {
-      background: var(--secondary-light);
-      color: var(--secondary);
-    }
-
-    .badge-fail {
-      background: var(--danger-light);
-      color: var(--danger);
-    }
-
-    .badge-pending {
-      background: #F1F5F9;
-      color: var(--text-muted);
-    }
-
-    @media (max-width: 768px) {
-      .product-row {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-    }
-
-    /* Floating Save Bar */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: white;
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 90;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
-    }
-
-    .bottom-bar-content {
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal {
-      background: white;
-      border-radius: 14px;
-      max-width: 520px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-close {
-      cursor: pointer;
-      font-size: 20px;
-      border: none;
-      background: none;
-      color: var(--text-muted);
-    }
-
-    .code-box {
-      background: #0F172A;
-      color: #38BDF8;
-      padding: 12px;
-      border-radius: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      overflow-x: auto;
-      margin: 10px 0;
-    }
-
-    /* Toast notification */
-    #toast {
-      position: fixed;
-      bottom: 80px;
-      right: 20px;
-      background: #0F172A;
-      color: white;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      transform: translateY(100px);
-      opacity: 0;
-      transition: all 0.25s ease;
-      z-index: 300;
-    }
-
-    #toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
+      position: sticky; top: 0; z-index: 50; background: var(--header); color: #fff;
+      padding: max(14px, calc(10px + env(safe-area-inset-top, 0px))) 14px 12px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+    .brand-tile { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #F97316, #EA580C); display: grid; place-items: center; flex-shrink: 0; }
+    .brand-tile .material-icons { font-size: 22px; color: #fff; }
+    .brand { flex: 1; min-width: 0; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 12px; color: #A3A3A3; display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 7px #10B981; }
+    .dot.busy { background: #F59E0B; box-shadow: 0 0 7px #F59E0B; }
+    .hbtn { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .hbtn:active { transform: scale(.96); }
+
+    main { padding: 18px 16px 8px; }
+    .screen[hidden] { display: none; }
+
+    /* Page heading */
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 2px 2px 14px; }
+    .page-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .page-head p { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Cards and sections */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.02); }
+    .card + .card { margin-top: 12px; }
+    .sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 4px 10px; }
+    .sec h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .sec small { color: var(--muted); font-size: 13px; }
+
+    /* Buttons */
+    .btn { height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14.5px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .btn .material-icons { font-size: 19px; }
+    .btn:active { transform: scale(.97); }
+    .btn.primary { background: var(--orange); color: #fff; box-shadow: 0 4px 12px rgba(249,115,22,.28); }
+    .btn.ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn.danger { background: var(--red-light); border-color: var(--red-border); color: var(--red); }
+    .btn.block { width: 100%; }
+    .btn.sm { height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent; color: var(--muted); display: inline-grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .icon-btn:active { background: var(--subtle); }
+
+    /* Inputs */
+    .field { display: block; margin-bottom: 12px; }
+    .field > span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .input { width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; outline: none; }
+    [data-theme="dark"] .input { background: #0B0D11; }
+    .input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.18); }
+    textarea.input { height: auto; min-height: 70px; padding: 10px 14px; resize: vertical; line-height: 1.4; }
+
+    /* Date stepper */
+    .date-row { display: flex; align-items: center; gap: 8px; }
+    .step { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--subtle); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .step:active { transform: scale(.96); }
+    .date-pill { flex: 1; position: relative; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--subtle); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; cursor: pointer; overflow: hidden; }
+    .date-pill input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+    .today-tag { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--orange-deep); background: var(--orange-light); padding: 3px 7px; border-radius: 6px; }
+    .by-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+    .by-row .material-icons { color: var(--muted); }
+
+    /* Progress summary */
+    .progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .progress-top b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+    .progress-top b small { font-size: 16px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+    .bar { height: 10px; border-radius: 999px; background: var(--subtle); border: 1px solid var(--border); overflow: hidden; margin: 10px 0 14px; display: flex; }
+    .bar i { display: block; height: 100%; }
+    .bar .ok { background: var(--green); }
+    .bar .bad { background: var(--red); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi { padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); min-width: 0; }
+    [data-theme="dark"] .kpi { background: #0B0D11; }
+    .kpi b { display: block; font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+    .kpi small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi.green b { color: var(--green); }
+    .kpi.red b { color: var(--red); }
+
+    /* Search and chips */
+    .search { position: relative; margin: 16px 0 10px; }
+    .search .material-icons { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search input { padding-left: 44px; background: var(--surface); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .chip.active { background: var(--header); color: #fff; border-color: var(--header); }
+    [data-theme="dark"] .chip.active { background: var(--orange); border-color: var(--orange); }
+    .chip .count { font-size: 11.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--subtle); color: var(--muted); }
+    .chip.active .count { background: rgba(255,255,255,.18); color: #fff; }
+
+    /* Product cards */
+    .group-title { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 4px 8px; }
+    .grid { display: grid; gap: 12px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 14px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.02); transition: border-color .15s, background .15s; }
+    .pcard.pass { background: var(--green-light); border-color: var(--green-border); }
+    .pcard.fail { background: var(--red-light); border-color: var(--red-border); }
+    .pcard-top { display: flex; align-items: flex-start; gap: 10px; }
+    .pcard-name { flex: 1; min-width: 0; }
+    .pcard-name b { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+    .pcard-name small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .pill { flex-shrink: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+    .pill .material-icons { font-size: 14px; }
+    .pill.todo { background: var(--subtle); color: var(--muted); border: 1px solid var(--border); }
+    .pill.part { background: var(--orange-light); color: var(--orange-deep); }
+    .pill.pass { background: var(--green); color: #fff; }
+    .pill.fail { background: var(--red); color: #fff; }
+    .temps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .temp { position: relative; }
+    .temp label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .temp label em { font-style: normal; font-weight: 600; }
+    .temp input {
+      width: 100%; height: 54px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--text); font-size: 24px; font-weight: 800; text-align: center; padding: 0 30px 0 10px; outline: none; letter-spacing: -.02em;
+      -moz-appearance: textfield;
+    }
+    .temp input::-webkit-outer-spin-button, .temp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .temp input::placeholder { color: var(--border-strong); font-weight: 600; }
+    .temp input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.18); }
+    .temp .unit { position: absolute; right: 12px; bottom: 17px; font-size: 14px; font-weight: 700; color: var(--muted); pointer-events: none; }
+    .temp.ok input { border-color: var(--green); }
+    .temp.low input { border-color: var(--red); color: var(--red); }
+    .pcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-height: 22px; }
+    .stamp { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .stamp .material-icons { font-size: 14px; }
+    .action { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--red-border); }
+    .action label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--red); margin-bottom: 6px; }
+    .action label .material-icons { font-size: 17px; }
+    .action textarea { min-height: 54px; font-size: 15px; }
+    .action .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .action .quick button { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--subtle); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .empty { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 14px; }
+    .empty .material-icons { font-size: 36px; display: block; margin-bottom: 8px; color: var(--border-strong); }
+
+    /* Lists (history, products) */
+    .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--border); cursor: pointer; }
+    .list-item:first-child { border-top: 0; }
+    .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+    .ico.orange { background: var(--orange-light); color: var(--orange-deep); }
+    .ico.green { background: var(--green-light); color: var(--green); border: 1px solid var(--green-border); }
+    .ico.red { background: var(--red-light); color: var(--red); border: 1px solid var(--red-border); }
+    .ico.grey { background: var(--subtle); color: var(--muted); border: 1px solid var(--border); }
+    .li-text { flex: 1; min-width: 0; }
+    .li-text b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .li-text small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .chev { color: var(--border-strong); }
+
+    /* Bottom navigation, as in the task app */
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 440px; z-index: 60;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); background: var(--nav);
+      border-top: 2.5px solid var(--orange); display: flex; justify-content: space-around; align-items: flex-start;
+      padding: 6px 8px calc(max(env(safe-area-inset-bottom, 0px), 12px) + 2px); box-shadow: 0 -10px 30px rgba(0,0,0,.45);
+    }
+    @media (min-width: 820px) { nav.bottom { max-width: 980px; } }
+    .nav-btn { flex: 1; max-width: 120px; background: none; border: none; color: #8B93A1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-size: 11.5px; font-weight: 700; }
+    .nav-btn .pillicon { width: 56px; height: 30px; border-radius: 999px; display: grid; place-items: center; }
+    .nav-btn.active { color: var(--orange); }
+    .nav-btn.active .pillicon { background: rgba(249,115,22,.16); }
+    .nav-btn .badge { position: absolute; margin: -4px 0 0 26px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+
+    /* Bottom sheets, as in the task app */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    @media (min-width: 820px) { .overlay { justify-content: center; } .sheet { border-radius: 24px !important; } }
+    .sheet { width: 100%; max-width: 440px; background: var(--surface); color: var(--text); border-radius: 24px 24px 0 0; padding: 10px 18px calc(max(env(safe-area-inset-bottom, 0px), 16px) + 16px); max-height: 90vh; overflow-y: auto; animation: up .22s ease-out; box-shadow: 0 -4px 30px rgba(0,0,0,.5); }
+    @keyframes up { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+    .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 10px; }
+    .sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 4px 0 14px; }
+    .sheet-head div { flex: 1; min-width: 0; }
+    .sheet-head h3 { font-size: 21px; font-weight: 700; letter-spacing: -.3px; }
+    .sheet-head p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+    .close { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--subtle); color: var(--muted); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .sheet-actions .btn { flex: 1; }
+    .opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; margin-bottom: 8px; }
+    .opt:active { background: var(--subtle); }
+
+    /* Toast */
+    #toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%) translateY(20px); background: #1F2937; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: .2s; z-index: 200; max-width: 90vw; display: flex; align-items: center; gap: 8px; }
+    #toast.show { opacity: 1; transform: translateX(-50%); }
+
+    /* Printed report (Print / Save as PDF) */
+    #printArea { display: none; }
     @media print {
-      body {
-        background: white;
-        padding-bottom: 0;
-      }
-      header, .autofill-banner, .filter-bar, .bottom-bar, .dice-btn, .btn, .edit-btn, .date-nav button {
-        display: none !important;
-      }
-      .control-card {
-        border: none;
-        padding: 0;
-        margin-bottom: 20px;
-      }
-      .product-row {
-        break-inside: avoid;
-        border-bottom: 1px solid #ccc;
-        border-radius: 0;
-        padding: 6px 0;
-      }
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff; display: block; }
+      #app, nav.bottom, .overlay, #toast { display: none !important; }
+      #printArea { display: block; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 11px; }
+      #printArea h1 { font-size: 18px; margin-bottom: 2px; }
+      #printArea .meta { display: flex; gap: 24px; margin: 6px 0 10px; font-size: 12px; }
+      #printArea table { width: 100%; border-collapse: collapse; }
+      #printArea th, #printArea td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+      #printArea th { background: #eee; font-size: 10.5px; }
+      #printArea tr.cat td { background: #f5f5f5; font-weight: bold; text-transform: uppercase; font-size: 10px; }
+      #printArea td.num { text-align: center; white-space: nowrap; }
+      #printArea .fail { font-weight: bold; }
+      #printArea .sign { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 12px; }
+      #printArea .sign div { border-top: 1px solid #000; padding-top: 4px; margin-top: 28px; }
+      #printArea tr { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Header -->
+<div id="app">
   <header>
-    <div class="header-content">
-      <div>
-        <div class="brand-title">
-          <span>🌡️</span> TempTracker Cloud
-        </div>
-        <div class="brand-subtitle">Daily Food Temperature Check Sheet & Compliance</div>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-light" onclick="openGitHubModal()">
-          <span>🐙</span> GitHub
-        </button>
-        <button class="btn btn-light" onclick="openHistoryModal()">
-          <span>📅</span> History
-        </button>
-        <button class="btn btn-light" onclick="openExportModal()">
-          <span>📥</span> Export PDF / CSV
-        </button>
-      </div>
+    <div class="brand-tile"><span class="material-icons">thermostat</span></div>
+    <div class="brand">
+      <h1>Temp Checks</h1>
+      <p><span class="dot" id="saveDot"></span><span id="saveText">Saved on this device</span></p>
     </div>
+    <button class="hbtn" type="button" id="btnExport" aria-label="Export"><span class="material-icons">ios_share</span></button>
+    <button class="hbtn" type="button" id="btnTheme" aria-label="Switch light or dark"><span class="material-icons" id="themeIcon">dark_mode</span></button>
   </header>
 
-  <div class="container">
-
-    <!-- Date Navigation & Inspector Card -->
-    <div class="control-card">
-      <div class="date-nav">
-        <button class="btn btn-outline" onclick="changeDate(-1)">◀ Prev</button>
-        <input type="date" id="logDate" class="date-picker-input" onchange="onDateChanged()">
-        <button class="btn btn-outline" onclick="setToday()">Today</button>
-        <button class="btn btn-outline" onclick="changeDate(1)">Next ▶</button>
-      </div>
-      <div>
-        <input type="text" id="checkedBy" class="inspector-input" placeholder="Checked By (Inspector / Staff Name)" oninput="markUnsaved()">
-      </div>
-    </div>
-
-    <!-- Stats Summary Row -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-value" id="statTotal">39</div>
-        <div class="stat-label">Total Items</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statRecorded">0 / 39</div>
-        <div class="stat-label">Recorded</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" style="color: var(--secondary);" id="statCompliant">0</div>
-        <div class="stat-label">Compliant</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statPassRate">0%</div>
-        <div class="stat-label">Pass Rate</div>
-      </div>
-    </div>
-
-    <!-- Autofill Action Bar -->
-    <div class="autofill-banner">
-      <span class="autofill-title">Autofill:</span>
-      <button class="btn btn-primary" onclick="autofillAllBoth()">
-        ⚡ Autofill All (Core & T1)
-      </button>
-      <button class="btn btn-outline" onclick="autofillAllCore()">
-        🎲 Core (200°C – 210°C)
-      </button>
-      <button class="btn btn-outline" onclick="autofillAllT1()">
-        🎲 T1 (81°C – 100°C)
-      </button>
-      <button class="btn btn-outline" onclick="clearAllTemps()">
-        🔄 Reset All
-      </button>
-      <button class="btn btn-success" onclick="openAddProductModal()" style="margin-left: auto;">
-        ➕ Add New Product
-      </button>
-    </div>
-
-    <!-- Filter & Search Bar -->
-    <div class="filter-bar">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search product name or category (e.g. pasty, wrap, fry)..." oninput="renderProducts()">
-      </div>
-      <div class="category-pills" id="categoryPills">
-        <!-- Rendered via JS -->
-      </div>
-    </div>
-
-    <!-- Product Rows List -->
-    <div class="products-container" id="productsList">
-      <!-- Injected via JavaScript -->
-    </div>
-
-  </div>
-
-  <!-- Bottom Floating Bar -->
-  <div class="bottom-bar">
-    <div class="bottom-bar-content">
-      <div style="font-size: 0.85rem; color: var(--text-muted);" id="saveStatus">
-        ● Synced to Local Storage
-      </div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn btn-outline" onclick="openExportModal()">
-          Export PDF / CSV
-        </button>
-        <button class="btn btn-success" onclick="saveDayLog(true)">
-          💾 Save Daily Log
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast">Log saved successfully</div>
-
-  <!-- Edit Product Modal -->
-  <div class="modal-overlay" id="editProductModal">
-    <div class="modal">
-      <div class="modal-title">
-        <span>✏️ Edit Product</span>
-        <button class="modal-close" onclick="closeEditProductModal()">✕</button>
-      </div>
-      <input type="hidden" id="editProductId">
-      <div style="display: flex; flex-direction: column; gap: 14px;">
+  <main>
+    <!-- TODAY: the check sheet -->
+    <section class="screen" id="screenSheet">
+      <div class="page-head">
         <div>
-          <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Product Name</label>
-          <input type="text" id="editProductName" class="inspector-input" placeholder="e.g. steak bake">
-        </div>
-        <div>
-          <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Category</label>
-          <input type="text" id="editProductCategory" class="inspector-input" placeholder="e.g. Bakes & Turnovers, Fry Food">
+          <h2 id="sheetTitle">Temperature checks</h2>
+          <p id="sheetSub">Probe each item and type the reading</p>
         </div>
       </div>
-      <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
-        <button class="btn btn-danger" onclick="deleteCurrentProduct()">
-          🗑️ Delete Product
-        </button>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn btn-outline" onclick="closeEditProductModal()">Cancel</button>
-          <button class="btn btn-primary" onclick="saveEditedProduct()">Save Changes</button>
+
+      <div class="card">
+        <div class="date-row">
+          <button class="step" type="button" id="prevDay" aria-label="Previous day"><span class="material-icons">chevron_left</span></button>
+          <label class="date-pill"><span class="material-icons">event</span><span id="dateLabel"></span><span class="today-tag" id="todayTag" hidden>Today</span><input type="date" id="logDate" aria-label="Choose date"></label>
+          <button class="step" type="button" id="nextDay" aria-label="Next day"><span class="material-icons">chevron_right</span></button>
+        </div>
+        <div class="by-row">
+          <span class="material-icons">badge</span>
+          <input class="input" id="checkedBy" placeholder="Checked by (your name)" autocomplete="name" maxlength="60">
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Add Product Modal -->
-  <div class="modal-overlay" id="addProductModal">
-    <div class="modal">
-      <div class="modal-title">
-        <span>➕ Add New Product</span>
-        <button class="modal-close" onclick="closeAddProductModal()">✕</button>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        <div>
-          <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Product Name</label>
-          <input type="text" id="newProductName" class="inspector-input" placeholder="e.g. Potato Wedges, Onion Rings, Ribs">
+      <div class="card">
+        <div class="progress-top">
+          <b id="progNum">0 <small>/ 0 checked</small></b>
+          <span class="pill todo" id="dayPill">To do</span>
         </div>
-        <div>
-          <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Category</label>
-          <input type="text" id="newProductCategory" class="inspector-input" value="Fry Food" placeholder="e.g. Fry Food, Breakfast, Bakes">
+        <div class="bar" aria-hidden="true"><i class="ok" id="barOk"></i><i class="bad" id="barBad"></i></div>
+        <div class="kpis">
+          <div class="kpi"><b id="kLeft">0</b><small>Still to check</small></div>
+          <div class="kpi green"><b id="kPass">0</b><small>Passed</small></div>
+          <div class="kpi red"><b id="kFail">0</b><small>Need action</small></div>
         </div>
       </div>
-      <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
-        <button class="btn btn-outline" onclick="closeAddProductModal()">Cancel</button>
-        <button class="btn btn-success" onclick="submitNewProduct()">Add to Sheet</button>
+
+      <div class="search">
+        <span class="material-icons">search</span>
+        <input class="input" id="search" type="search" placeholder="Find a product" autocomplete="off">
       </div>
+      <div class="chips" id="statusChips"></div>
+      <div class="chips" id="catChips"></div>
+
+      <div id="productList"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="screenHistory" hidden>
+      <div class="page-head">
+        <div><h2>History</h2><p>Open any day to review or finish it</p></div>
+        <button class="btn ghost sm" type="button" id="btnExportAll"><span class="material-icons">download</span>All days</button>
+      </div>
+      <div class="card" id="historyList"></div>
+    </section>
+
+    <!-- PRODUCTS & SETTINGS -->
+    <section class="screen" id="screenProducts" hidden>
+      <div class="page-head">
+        <div><h2>Products</h2><p>What appears on the check sheet</p></div>
+        <button class="btn primary sm" type="button" id="btnAddProduct"><span class="material-icons">add</span>Add</button>
+      </div>
+      <div class="card" id="productAdminList"></div>
+
+      <div class="sec"><div><h3>Safe minimums</h3><small>A reading below these needs a corrective action</small></div></div>
+      <div class="card">
+        <div class="temps" style="margin-top:0">
+          <label class="field"><span>Core minimum (°C)</span><input class="input" id="minCore" type="number" inputmode="numeric" step="1"></label>
+          <label class="field"><span>T1 minimum (°C)</span><input class="input" id="minT1" type="number" inputmode="numeric" step="1"></label>
+        </div>
+        <button class="btn ghost block" type="button" id="btnSaveMins"><span class="material-icons">check</span>Save minimums</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom" aria-label="Main">
+  <button class="nav-btn active" type="button" data-screen="screenSheet"><span class="pillicon"><span class="material-icons">fact_check</span></span>Check sheet</button>
+  <button class="nav-btn" type="button" data-screen="screenHistory"><span class="pillicon"><span class="material-icons">history</span></span>History</button>
+  <button class="nav-btn" type="button" data-screen="screenProducts"><span class="pillicon"><span class="material-icons">inventory_2</span></span>Products</button>
+</nav>
+
+<!-- Product editor -->
+<div class="overlay" id="productSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+    <div class="handle"></div>
+    <div class="sheet-head"><div><h3 id="psTitle">Edit product</h3><p>Changes apply to the sheet from now on.</p></div><button class="close" type="button" data-close><span class="material-icons">close</span></button></div>
+    <label class="field"><span>Product name</span><input class="input" id="psName" maxlength="80" placeholder="e.g. steak bake"></label>
+    <label class="field"><span>Category</span><input class="input" id="psCat" maxlength="40" list="catList" placeholder="e.g. Bakes & Turnovers"></label>
+    <datalist id="catList"></datalist>
+    <div class="sheet-actions">
+      <button class="btn danger" type="button" id="psDelete"><span class="material-icons">delete</span>Delete</button>
+      <button class="btn primary" type="button" id="psSave"><span class="material-icons">check</span>Save</button>
     </div>
   </div>
+</div>
 
-  <!-- Export Modal -->
-  <div class="modal-overlay" id="exportModal">
-    <div class="modal">
-      <div class="modal-title">
-        <span>Export Temperature Report</span>
-        <button class="modal-close" onclick="closeExportModal()">✕</button>
-      </div>
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
-        Generate formal food safety hygiene audit sheets:
-      </p>
-
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <button class="btn btn-outline" style="justify-content: flex-start; padding: 12px;" onclick="exportToPdf()">
-          <span style="font-size: 22px;">📄</span>
-          <div style="text-align: left;">
-            <div style="font-weight: 700;">Print / Save as PDF</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Formatted official audit check sheet with signature area</div>
-          </div>
-        </button>
-
-        <button class="btn btn-outline" style="justify-content: flex-start; padding: 12px;" onclick="exportToCsv()">
-          <span style="font-size: 22px;">📊</span>
-          <div style="text-align: left;">
-            <div style="font-weight: 700;">Export Today's Sheet (CSV)</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Tabular dataset compatible with Excel and Google Sheets</div>
-          </div>
-        </button>
-
-        <button class="btn btn-outline" style="justify-content: flex-start; padding: 12px;" onclick="exportAllHistoryCsv()">
-          <span style="font-size: 22px;">🗂️</span>
-          <div style="text-align: left;">
-            <div style="font-weight: 700;">Export Complete History (CSV)</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">All historical days logged in local database</div>
-          </div>
-        </button>
-      </div>
-
-      <div style="margin-top: 20px; text-align: right;">
-        <button class="btn btn-outline" onclick="closeExportModal()">Close</button>
-      </div>
-    </div>
+<!-- Export -->
+<div class="overlay" id="exportSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+    <div class="handle"></div>
+    <div class="sheet-head"><div><h3 id="exTitle">Export</h3><p id="exSub"></p></div><button class="close" type="button" data-close><span class="material-icons">close</span></button></div>
+    <button class="opt" type="button" id="exPdf"><span class="ico orange"><span class="material-icons">picture_as_pdf</span></span><span class="li-text"><b>Print or save as PDF</b><small>Check sheet with corrective actions and sign-off</small></span></button>
+    <button class="opt" type="button" id="exCsv"><span class="ico green"><span class="material-icons">table_view</span></span><span class="li-text"><b>This day as a spreadsheet (CSV)</b><small>Opens in Excel or Google Sheets</small></span></button>
+    <button class="opt" type="button" id="exAll"><span class="ico grey"><span class="material-icons">folder_zip</span></span><span class="li-text"><b>Every day (CSV)</b><small>All saved days on this device</small></span></button>
   </div>
+</div>
 
-  <!-- History Modal -->
-  <div class="modal-overlay" id="historyModal">
-    <div class="modal">
-      <div class="modal-title">
-        <span>Temperature Log History</span>
-        <button class="modal-close" onclick="closeHistoryModal()">✕</button>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-        Select a previous day to review or update temperature readings:
-      </p>
-      <div id="historyList" style="display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto;">
-        <!-- Injected via JS -->
-      </div>
-      <div style="margin-top: 16px; text-align: right;">
-        <button class="btn btn-outline" onclick="closeHistoryModal()">Close</button>
-      </div>
-    </div>
-  </div>
+<div id="toast" role="status"><span class="material-icons">check_circle</span><span id="toastText"></span></div>
+<div id="printArea"></div>
 
-  <!-- GitHub Setup Guide Modal -->
-  <div class="modal-overlay" id="githubModal">
-    <div class="modal">
-      <div class="modal-title">
-        <span>🐙 Host Free on GitHub Pages</span>
-        <button class="modal-close" onclick="closeGitHubModal()">✕</button>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-        You can host this entire web app on <strong>GitHub Pages</strong> completely free in 3 quick steps:
-      </p>
+<script>
+(function () {
+  'use strict';
 
-      <ol style="font-size: 0.85rem; line-height: 1.6; padding-left: 20px; color: var(--text);">
-        <li>Push this repository to your GitHub account (or upload files to GitHub).</li>
-        <li>On GitHub, go to <strong>Settings</strong> ➔ <strong>Pages</strong> (in the left sidebar).</li>
-        <li>Under <strong>Branch</strong>, choose <code>main</code> (or <code>master</code>) and either <code>/docs</code> or <code>/ (root)</code> — both are supported with <code>.nojekyll</code>!</li>
-        <li>Click <strong>Save</strong>. In 1 minute your app is live!</li>
-      </ol>
+  /* ---------- data (same storage keys as before, so existing logs and products carry over) ---------- */
+  var DEFAULT_PRODUCTS = [
+    ["p01", "bacon cheese turnover", "Bakes & Turnovers"], ["p02", "cheese onion lattice bake", "Bakes & Turnovers"],
+    ["p03", "waldens 8-inch sausage roll", "Sausage Rolls"], ["p04", "big 8-inch sausage roll", "Sausage Rolls"],
+    ["p05", "chicken tikka bake", "Bakes & Turnovers"], ["p06", "steak bake", "Bakes & Turnovers"],
+    ["p07", "chicken mushroom bake", "Bakes & Turnovers"], ["p08", "cheese and ham bake", "Bakes & Turnovers"],
+    ["p09", "chicken bacon bake", "Bakes & Turnovers"], ["p10", "pork chorizo roll", "Sausage Rolls"],
+    ["p11", "chilli beef roll", "Sausage Rolls"], ["p12", "traditional pasty", "Pasties"],
+    ["p13", "classic potato dog", "Hot Dogs & Savory"], ["p14", "fiery cheese potato", "Hot Dogs & Savory"],
+    ["p15", "cheeseburger puff", "Puffs & Burgers"], ["p16", "tomato mozzarella bake", "Bakes & Turnovers"],
+    ["p17", "steak and cheese bar", "Bakes & Bars"], ["p18", "sausage egg muffin", "Breakfast"],
+    ["p19", "sausage rosti muffin", "Breakfast"], ["p20", "bacon baguette", "Breakfast & Baguettes"],
+    ["p21", "cheeseburger", "Burgers"], ["p22", "ham and cheese toastie", "Toasties & Paninis"],
+    ["p23", "bbq toastie", "Toasties & Paninis"], ["p24", "chicken burger", "Burgers"],
+    ["p25", "ham and cheese panini", "Toasties & Paninis"], ["p26", "pesto mozzarella ciabatta", "Ciabattas & Wraps"],
+    ["p27", "sausage ciabatta", "Ciabattas & Wraps"], ["p28", "all day breakfast wrap", "Ciabattas & Wraps"],
+    ["p29", "meatball melt wrap", "Ciabattas & Wraps"], ["p30", "chicken fajita wrap", "Ciabattas & Wraps"],
+    ["p31", "spicy chicken burrito", "Burritos & Wraps"], ["p32", "rollover classic hot dog", "Rollover Hot Dogs"],
+    ["p33", "rollover breakfast hot dog", "Rollover Hot Dogs"], ["p34", "rollover chili cheese hot dog", "Rollover Hot Dogs"],
+    ["p35", "hudson's ribuette", "Savory & Ribs"], ["p36", "FRY FOOD: hash browns", "Fry Food"],
+    ["p37", "FRY FOOD: french fries", "Fry Food"], ["p38", "FRY FOOD: chicken tenders", "Fry Food"],
+    ["p39", "FRY FOOD: mozzarella sticks", "Fry Food"]
+  ].map(function (p) { return { id: p[0], name: p[1], category: p[2] }; });
 
-      <div class="code-box">
-        # Push via Git CLI:<br>
-        git add .<br>
-        git commit -m "Configure GitHub Pages"<br>
-        git push -u origin main
-      </div>
+  var store = {
+    get: function (k, d) {
+      var v = localStorage.getItem(k);
+      if (v === null) return d;
+      try { return JSON.parse(v); } catch (e) { return v; } // older versions saved some values as plain text
+    },
+    set: function (k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  };
 
-      <p style="font-size: 0.8rem; color: var(--secondary); font-weight: 600; margin-top: 10px;">
-        ✓ Your live web app URL: https://DeltaGaming07.github.io/TempTracker/
-      </p>
+  function catalog() {
+    var c = store.get('temp_master_catalog', null);
+    if (!Array.isArray(c)) c = DEFAULT_PRODUCTS.slice();
+    return c.map(function (p) { return { id: String(p.id), name: String(p.name || '').replace(/8"/g, '8-inch'), category: String(p.category || 'Other') }; });
+  }
+  function saveCatalog(c) { store.set('temp_master_catalog', c); }
 
-      <div style="margin-top: 16px; text-align: right;">
-        <button class="btn btn-primary" onclick="closeGitHubModal()">Understood</button>
-      </div>
-    </div>
-  </div>
+  function settings() {
+    var s = store.get('temp_settings', {});
+    return { coreMin: isFinite(s.coreMin) ? s.coreMin : 200, t1Min: isFinite(s.t1Min) ? s.t1Min : 81 };
+  }
 
-  <script>
-    // Initial products list from photo
-    const INITIAL_DEFAULT_PRODUCTS = [
-      { id: "p01", name: "bacon cheese turnover", category: "Bakes & Turnovers" },
-      { id: "p02", name: "cheese onion lattice bake", category: "Bakes & Turnovers" },
-      { id: "p03", name: "waldens 8-inch sausage roll", category: "Sausage Rolls" },
-      { id: "p04", name: "big 8-inch sausage roll", category: "Sausage Rolls" },
-      { id: "p05", name: "chicken tikka bake", category: "Bakes & Turnovers" },
-      { id: "p06", name: "steak bake", category: "Bakes & Turnovers" },
-      { id: "p07", name: "chicken mushroom bake", category: "Bakes & Turnovers" },
-      { id: "p08", name: "cheese and ham bake", category: "Bakes & Turnovers" },
-      { id: "p09", name: "chicken bacon bake", category: "Bakes & Turnovers" },
-      { id: "p10", name: "pork chorizo roll", category: "Sausage Rolls" },
-      { id: "p11", name: "chilli beef roll", category: "Sausage Rolls" },
-      { id: "p12", name: "traditional pasty", category: "Pasties" },
-      { id: "p13", name: "classic potato dog", category: "Hot Dogs & Savory" },
-      { id: "p14", name: "fiery cheese potato", category: "Hot Dogs & Savory" },
-      { id: "p15", name: "cheeseburger puff", category: "Puffs & Burgers" },
-      { id: "p16", name: "tomato mozzarella bake", category: "Bakes & Turnovers" },
-      { id: "p17", name: "steak and cheese bar", category: "Bakes & Bars" },
-      { id: "p18", name: "sausage egg muffin", category: "Breakfast" },
-      { id: "p19", name: "sausage rosti muffin", category: "Breakfast" },
-      { id: "p20", name: "bacon baguette", category: "Breakfast & Baguettes" },
-      { id: "p21", name: "cheeseburger", category: "Burgers" },
-      { id: "p22", name: "ham and cheese toastie", category: "Toasties & Paninis" },
-      { id: "p23", name: "bbq toastie", category: "Toasties & Paninis" },
-      { id: "p24", name: "chicken burger", category: "Burgers" },
-      { id: "p25", name: "ham and cheese panini", category: "Toasties & Paninis" },
-      { id: "p26", name: "pesto mozzarella ciabatta", category: "Ciabattas & Wraps" },
-      { id: "p27", name: "sausage ciabatta", category: "Ciabattas & Wraps" },
-      { id: "p28", name: "all day breakfast wrap", category: "Ciabattas & Wraps" },
-      { id: "p29", name: "meatball melt wrap", category: "Ciabattas & Wraps" },
-      { id: "p30", name: "chicken fajita wrap", category: "Ciabattas & Wraps" },
-      { id: "p31", name: "spicy chicken burrito", category: "Burritos & Wraps" },
-      { id: "p32", name: "rollover classic hot dog", category: "Rollover Hot Dogs" },
-      { id: "p33", name: "rollover breakfast hot dog", category: "Rollover Hot Dogs" },
-      { id: "p34", name: "rollover chili cheese hot dog", category: "Rollover Hot Dogs" },
-      { id: "p35", name: "hudson's ribuette", category: "Savory & Ribs" },
-      { id: "p36", name: "FRY FOOD: hash browns", category: "Fry Food" },
-      { id: "p37", name: "FRY FOOD: french fries", category: "Fry Food" },
-      { id: "p38", name: "FRY FOOD: chicken tenders", category: "Fry Food" },
-      { id: "p39", name: "FRY FOOD: mozzarella sticks", category: "Fry Food" }
-    ];
+  var S = { date: '', records: [], by: '', filter: 'all', cat: 'All', q: '' };
 
-    function sanitizeProductName(name) {
-      if (!name) return "";
-      return name.replace(/8"/g, '8-inch');
-    }
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayIso() { return iso(new Date()); }
+  function parseIso(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function niceDate(s, withYear) { return parseIso(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: withYear ? 'numeric' : undefined }); }
+  function timeOf(t) { return t ? new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''; }
+  function titleCase(s) { return s.replace(/^FRY FOOD:\s*/i, '').replace(/(^|[\s(\/])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
 
-    function getProductCatalog() {
-      const saved = localStorage.getItem("temp_master_catalog");
-      let catalog = INITIAL_DEFAULT_PRODUCTS;
-      if (saved) {
-        try {
-          catalog = JSON.parse(saved);
-        } catch (e) {}
-      }
-      let changed = false;
-      catalog = catalog.map(p => {
-        const clean = sanitizeProductName(p.name);
-        if (clean !== p.name) {
-          changed = true;
-          return { ...p, name: clean };
-        }
-        return p;
+  function evalRec(r) {
+    var m = settings();
+    var core = r.coreTemp == null ? null : r.coreTemp >= m.coreMin;
+    var t1 = r.t1Temp == null ? null : r.t1Temp >= m.t1Min;
+    var state = 'todo';
+    if (core === false || t1 === false) state = 'fail';
+    else if (core && t1) state = 'pass';
+    else if (core !== null || t1 !== null) state = 'part';
+    return { core: core, t1: t1, state: state, needsNote: (core === false || t1 === false) && !String(r.note || '').trim() };
+  }
+
+  /* ---------- load and save ---------- */
+  function loadDay(date) {
+    S.date = date;
+    store.set('temp_last_date', date);
+    var log = store.get('temp_log_' + date, null);
+    var cat = catalog();
+    if (log && Array.isArray(log.records)) {
+      var known = {};
+      S.records = log.records.map(function (r) {
+        known[r.id] = 1;
+        return { id: String(r.id), name: String(r.name || '').replace(/8"/g, '8-inch'), category: String(r.category || 'Other'),
+          coreTemp: r.coreTemp == null ? null : Math.round(r.coreTemp), t1Temp: r.t1Temp == null ? null : Math.round(r.t1Temp),
+          coreAt: r.coreAt || null, t1At: r.t1At || null, note: r.note || '' };
       });
-      if (changed) {
-        localStorage.setItem("temp_master_catalog", JSON.stringify(catalog));
-      }
-      return catalog;
+      // Products added since this day was started are added to it too (today only)
+      if (date === todayIso()) cat.forEach(function (p) { if (!known[p.id]) S.records.push(blank(p)); });
+      S.by = log.checkedBy || '';
+    } else {
+      S.records = cat.map(blank);
+      S.by = store.get('temp_last_inspector', '') || '';
+      if (S.by === 'Staff Member') S.by = '';
     }
+    $('checkedBy').value = S.by;
+    renderAll();
+  }
+  function blank(p) { return { id: p.id, name: p.name, category: p.category, coreTemp: null, t1Temp: null, coreAt: null, t1At: null, note: '' }; }
 
-    function saveProductCatalog(catalog) {
-      localStorage.setItem("temp_master_catalog", JSON.stringify(catalog));
+  var saveTimer;
+  function changed() {
+    $('saveDot').className = 'dot busy';
+    $('saveText').textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 400);
+  }
+  function save() {
+    var any = S.records.some(function (r) { return r.coreTemp != null || r.t1Temp != null || r.note; });
+    var idx = store.get('temp_history_index', []);
+    if (any || store.get('temp_log_' + S.date, null)) {
+      store.set('temp_log_' + S.date, { date: S.date, checkedBy: S.by, updatedAt: new Date().toISOString(), records: S.records });
+      if (idx.indexOf(S.date) < 0) { idx.push(S.date); idx.sort().reverse(); store.set('temp_history_index', idx); }
     }
+    if (S.by) store.set('temp_last_inspector', S.by);
+    $('saveDot').className = 'dot';
+    $('saveText').textContent = 'Saved on this device · ' + timeOf(Date.now());
+  }
 
-    let currentRecords = [];
-    let activeCategory = "All";
+  /* ---------- rendering ---------- */
+  function renderAll() { renderHeader(); renderSummary(); renderChips(); renderList(); }
 
-    function getTodayString() {
-      const today = new Date();
-      return today.toISOString().split("T")[0];
+  function renderHeader() {
+    var isToday = S.date === todayIso();
+    $('logDate').value = S.date;
+    $('dateLabel').textContent = niceDate(S.date, !isToday);
+    $('todayTag').hidden = !isToday;
+    var h = new Date().getHours();
+    $('sheetTitle').textContent = isToday ? (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') : 'Check sheet';
+    $('sheetSub').textContent = isToday ? 'Probe each item and type the reading' : 'Reviewing ' + niceDate(S.date, true);
+  }
+
+  function counts() {
+    var c = { total: S.records.length, pass: 0, fail: 0, part: 0, todo: 0, notes: 0 };
+    S.records.forEach(function (r) { var e = evalRec(r); c[e.state]++; if (e.needsNote) c.notes++; });
+    c.done = c.pass + c.fail;
+    return c;
+  }
+
+  function renderSummary() {
+    var c = counts();
+    $('progNum').innerHTML = c.done + ' <small>/ ' + c.total + ' checked</small>';
+    $('kLeft').textContent = c.total - c.done;
+    $('kPass').textContent = c.pass;
+    $('kFail').textContent = c.fail;
+    $('barOk').style.width = (c.total ? c.pass / c.total * 100 : 0) + '%';
+    $('barBad').style.width = (c.total ? c.fail / c.total * 100 : 0) + '%';
+    var p = $('dayPill');
+    if (c.notes) { p.className = 'pill fail'; p.innerHTML = '<span class="material-icons">priority_high</span>Action needed'; }
+    else if (c.total && c.done === c.total) { p.className = 'pill pass'; p.innerHTML = '<span class="material-icons">check</span>Complete'; }
+    else if (c.done || c.part) { p.className = 'pill part'; p.textContent = 'In progress'; }
+    else { p.className = 'pill todo'; p.textContent = 'Not started'; }
+  }
+
+  function renderChips() {
+    var c = counts();
+    var st = [['all', 'All', c.total], ['todo', 'To check', c.total - c.done], ['fail', 'Need action', c.fail], ['pass', 'Passed', c.pass]];
+    $('statusChips').innerHTML = st.map(function (s) {
+      return '<button class="chip' + (S.filter === s[0] ? ' active' : '') + '" type="button" data-filter="' + s[0] + '">' + s[1] + '<span class="count">' + s[2] + '</span></button>';
+    }).join('');
+    var cats = ['All'];
+    S.records.forEach(function (r) { if (cats.indexOf(r.category) < 0) cats.push(r.category); });
+    if (cats.indexOf(S.cat) < 0) S.cat = 'All';
+    $('catChips').innerHTML = cats.map(function (k) {
+      return '<button class="chip' + (S.cat === k ? ' active' : '') + '" type="button" data-cat="' + esc(k) + '">' + (k === 'All' ? 'All categories' : esc(k)) + '</button>';
+    }).join('');
+  }
+
+  function visible(r) {
+    var e = evalRec(r);
+    if (S.filter === 'todo' && (e.state === 'pass' || e.state === 'fail')) return false;
+    if (S.filter === 'fail' && e.state !== 'fail') return false;
+    if (S.filter === 'pass' && e.state !== 'pass') return false;
+    if (S.cat !== 'All' && r.category !== S.cat) return false;
+    if (S.q && (r.name + ' ' + r.category).toLowerCase().indexOf(S.q) < 0) return false;
+    return true;
+  }
+
+  function cardHtml(r) {
+    var e = evalRec(r), m = settings();
+    var pill = { todo: ['todo', 'To check'], part: ['part', 'Half done'], pass: ['pass', '<span class="material-icons">check</span>Pass'], fail: ['fail', '<span class="material-icons">priority_high</span>Too low'] }[e.state];
+    function box(kind, label, min, val, ok) {
+      var cls = ok === null ? '' : ok ? ' ok' : ' low';
+      return '<div class="temp' + cls + '"><label for="' + kind + '_' + esc(r.id) + '">' + label + '<em>min ' + min + '°</em></label>' +
+        '<input id="' + kind + '_' + esc(r.id) + '" data-id="' + esc(r.id) + '" data-kind="' + kind + '" type="number" inputmode="numeric" pattern="[0-9]*" step="1" enterkeyhint="next" placeholder="—" value="' + (val == null ? '' : val) + '" aria-label="' + label + ' temperature for ' + esc(r.name) + '">' +
+        '<span class="unit">°C</span></div>';
     }
-
-    function init() {
-      const savedDate = localStorage.getItem("temp_last_date") || getTodayString();
-      document.getElementById("logDate").value = savedDate;
-      document.getElementById("checkedBy").value = localStorage.getItem("temp_last_inspector") || "Staff Member";
-      loadDateLog(savedDate);
-      renderCategoryPills();
+    var stamps = [];
+    if (r.coreAt) stamps.push('Core ' + timeOf(r.coreAt));
+    if (r.t1At) stamps.push('T1 ' + timeOf(r.t1At));
+    var action = '';
+    if (e.state === 'fail') {
+      action = '<div class="action"><label for="note_' + esc(r.id) + '"><span class="material-icons">report</span>What did you do about it?</label>' +
+        '<textarea class="input" id="note_' + esc(r.id) + '" data-id="' + esc(r.id) + '" data-kind="note" placeholder="e.g. Reheated and re-probed at 14:20" maxlength="200">' + esc(r.note) + '</textarea>' +
+        '<div class="quick">' + ['Reheated and re-probed', 'Discarded', 'Removed from sale', 'Told the manager'].map(function (q) { return '<button type="button" data-id="' + esc(r.id) + '" data-quick="' + q + '">' + q + '</button>'; }).join('') + '</div></div>';
     }
+    return '<div class="pcard ' + (e.state === 'pass' ? 'pass' : e.state === 'fail' ? 'fail' : '') + '" id="card_' + esc(r.id) + '">' +
+      '<div class="pcard-top"><div class="pcard-name"><b>' + esc(titleCase(r.name)) + '</b><small>' + esc(r.category) + '</small></div><span class="pill ' + pill[0] + '">' + pill[1] + '</span></div>' +
+      '<div class="temps">' + box('core', 'Core', m.coreMin, r.coreTemp, e.core) + box('t1', 'T1', m.t1Min, r.t1Temp, e.t1) + '</div>' +
+      action +
+      '<div class="pcard-foot"><span class="stamp">' + (stamps.length ? '<span class="material-icons">schedule</span>' + stamps.join(' · ') : '') + '</span>' +
+      '<button class="icon-btn" type="button" data-edit="' + esc(r.id) + '" aria-label="Edit product"><span class="material-icons">edit</span></button></div></div>';
+  }
 
-    function setToday() {
-      const today = getTodayString();
-      document.getElementById("logDate").value = today;
-      loadDateLog(today);
+  function renderList() {
+    var rows = S.records.filter(visible);
+    if (!rows.length) {
+      $('productList').innerHTML = '<div class="empty"><span class="material-icons">' + (S.filter === 'fail' ? 'verified' : 'search_off') + '</span>' +
+        (S.filter === 'fail' ? 'Nothing needs action.' : S.filter === 'todo' ? 'Everything is checked.' : 'No products match.') + '</div>';
+      return;
     }
+    var html = '', groups = [];
+    rows.forEach(function (r) { if (groups.indexOf(r.category) < 0) groups.push(r.category); });
+    groups.forEach(function (g) {
+      html += '<div class="group-title">' + esc(g) + '</div><div class="grid">' + rows.filter(function (r) { return r.category === g; }).map(cardHtml).join('') + '</div>';
+    });
+    $('productList').innerHTML = html;
+  }
 
-    function changeDate(deltaDays) {
-      const curr = new Date(document.getElementById("logDate").value || getTodayString());
-      curr.setDate(curr.getDate() + deltaDays);
-      const newDate = curr.toISOString().split("T")[0];
-      document.getElementById("logDate").value = newDate;
-      loadDateLog(newDate);
+  /** Re-draws one card without touching the others, keeping focus where the user is typing. */
+  function refreshCard(id, keepFocus) {
+    var r = find(id), el = $('card_' + id);
+    if (!r || !el) return;
+    var active = document.activeElement;
+    var mine = active && active.dataset && active.dataset.id === id;
+    var kind = mine ? active.dataset.kind : null, pos = null;
+    try { pos = mine ? active.selectionStart : null; } catch (e) {}
+    var tmp = document.createElement('div');
+    tmp.innerHTML = cardHtml(r);
+    el.replaceWith(tmp.firstChild);
+    if (keepFocus && kind) {
+      var again = document.getElementById(kind + '_' + id);
+      if (again) { again.focus(); try { if (pos != null) again.setSelectionRange(pos, pos); } catch (e) {} }
     }
+    renderSummary();
+    renderChips();
+  }
 
-    function onDateChanged() {
-      const date = document.getElementById("logDate").value;
-      if (date) {
-        loadDateLog(date);
-      }
+  function find(id) { for (var i = 0; i < S.records.length; i++) if (S.records[i].id === id) return S.records[i]; return null; }
+
+  /* ---------- typing readings ---------- */
+  document.addEventListener('input', function (ev) {
+    var t = ev.target, id = t.dataset && t.dataset.id, kind = t.dataset && t.dataset.kind;
+    if (!id || !kind) return;
+    var r = find(id);
+    if (!r) return;
+    if (kind === 'note') { r.note = t.value; changed(); renderSummary(); return; }
+    var v = t.value.trim() === '' ? null : Math.round(Number(t.value));
+    if (v !== null && !isFinite(v)) return;
+    if (kind === 'core') { r.coreTemp = v; r.coreAt = v === null ? null : Date.now(); }
+    else { r.t1Temp = v; r.t1At = v === null ? null : Date.now(); }
+    changed();
+    renderSummary();
+    // Show pass / too-low once the person pauses, not on every digit
+    t.parentNode.className = 'temp';
+    clearTimeout(settleTimers[id]);
+    settleTimers[id] = setTimeout(function () { refreshCard(id, true); }, 900);
+  });
+  var settleTimers = {};
+
+  // Enter / "next" on the keyboard jumps to the next reading box
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || !ev.target.dataset || !/^(core|t1)$/.test(ev.target.dataset.kind || '')) return;
+    ev.preventDefault();
+    var all = Array.prototype.slice.call(document.querySelectorAll('#productList input[data-kind]'));
+    var i = all.indexOf(ev.target);
+    if (i >= 0 && all[i + 1]) { all[i + 1].focus(); all[i + 1].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    else ev.target.blur();
+  });
+
+  // Leaving a reading box shows its result straight away, and re-checks the list filter
+  document.addEventListener('focusout', function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.kind, id = ev.target.dataset && ev.target.dataset.id;
+    if (!k || k === 'note') return;
+    if (settleTimers[id]) { clearTimeout(settleTimers[id]); settleTimers[id] = null; setTimeout(function () { refreshCard(id, true); }, 0); }
+    if (S.filter !== 'all') setTimeout(function () {
+      var a = document.activeElement;
+      if (!a || !a.dataset || !a.dataset.kind) renderList();
+    }, 200);
+  });
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.filter) { S.filter = b.dataset.filter; renderChips(); renderList(); }
+    else if (b.dataset.cat) { S.cat = b.dataset.cat; renderChips(); renderList(); }
+    else if (b.dataset.quick) {
+      var r = find(b.dataset.id);
+      if (r) { r.note = r.note && r.note.trim() ? r.note.trim() + '. ' + b.dataset.quick : b.dataset.quick; changed(); refreshCard(r.id); }
     }
+    else if (b.dataset.edit) openProduct(b.dataset.edit);
+    else if (b.dataset.screen) show(b.dataset.screen);
+    else if (b.hasAttribute('data-close')) closeSheets();
+    else if (b.dataset.open) { loadDay(b.dataset.open); show('screenSheet'); }
+  });
 
-    function loadDateLog(dateStr) {
-      localStorage.setItem("temp_last_date", dateStr);
-      const raw = localStorage.getItem("temp_log_" + dateStr);
-      const catalog = getProductCatalog();
+  $('search').addEventListener('input', function () { S.q = this.value.trim().toLowerCase(); renderList(); });
+  $('checkedBy').addEventListener('input', function () { S.by = this.value.trim(); changed(); });
+  $('logDate').addEventListener('change', function () { if (this.value) loadDay(this.value); });
+  $('prevDay').addEventListener('click', function () { var d = parseIso(S.date); d.setDate(d.getDate() - 1); loadDay(iso(d)); });
+  $('nextDay').addEventListener('click', function () { var d = parseIso(S.date); d.setDate(d.getDate() + 1); loadDay(iso(d)); });
 
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          const savedList = parsed.records || [];
-          // Ensure all items use integer whole numbers and sanitized names
-          currentRecords = savedList.map(r => ({
-            ...r,
-            name: sanitizeProductName(r.name),
-            coreTemp: r.coreTemp !== null && r.coreTemp !== undefined ? Math.round(r.coreTemp) : null,
-            t1Temp: r.t1Temp !== null && r.t1Temp !== undefined ? Math.round(r.t1Temp) : null
-          }));
-          if (parsed.checkedBy) {
-            document.getElementById("checkedBy").value = parsed.checkedBy;
-          }
-        } catch (e) {
-          currentRecords = catalog.map(p => ({ ...p, coreTemp: null, t1Temp: null }));
-        }
-      } else {
-        currentRecords = catalog.map(p => ({ ...p, coreTemp: null, t1Temp: null }));
-      }
-      renderCategoryPills();
-      renderProducts();
-      updateStats();
-      updateSaveStatus(true);
-    }
+  /* ---------- screens ---------- */
+  function show(id) {
+    ['screenSheet', 'screenHistory', 'screenProducts'].forEach(function (s) { $(s).hidden = s !== id; });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (n) { n.classList.toggle('active', n.dataset.screen === id); });
+    if (id === 'screenHistory') renderHistory();
+    if (id === 'screenProducts') renderProducts();
+    window.scrollTo(0, 0);
+  }
 
-    function saveDayLog(showFeedback = false) {
-      const date = document.getElementById("logDate").value;
-      const checkedBy = document.getElementById("checkedBy").value || "Staff Member";
-      localStorage.setItem("temp_last_inspector", checkedBy);
-
-      const payload = {
-        date,
-        checkedBy,
-        updatedAt: new Date().toISOString(),
-        records: currentRecords
-      };
-
-      localStorage.setItem("temp_log_" + date, JSON.stringify(payload));
-
-      let historyIndex = JSON.parse(localStorage.getItem("temp_history_index") || "[]");
-      if (!historyIndex.includes(date)) {
-        historyIndex.push(date);
-        historyIndex.sort().reverse();
-        localStorage.setItem("temp_history_index", JSON.stringify(historyIndex));
-      }
-
-      updateSaveStatus(true);
-      if (showFeedback) {
-        showToast("✓ Log saved for " + date);
-      }
-    }
-
-    function markUnsaved() {
-      updateSaveStatus(false);
-    }
-
-    function updateSaveStatus(saved) {
-      const statusEl = document.getElementById("saveStatus");
-      if (saved) {
-        statusEl.innerHTML = "<span style='color: var(--secondary); font-weight: 600;'>● Saved</span>";
-      } else {
-        statusEl.innerHTML = "<span style='color: var(--warning); font-weight: 600;'>● Unsaved Changes</span>";
-      }
-    }
-
-    /* WHOLE NUMBER AUTOFILL ACTIONS */
-    function autofillAllCore() {
-      currentRecords.forEach(item => {
-        // Integer between 200 and 210 inclusive
-        item.coreTemp = Math.floor(200 + Math.random() * 11);
+  function renderHistory() {
+    var idx = store.get('temp_history_index', []);
+    if (!idx.length) { $('historyList').innerHTML = '<div class="empty"><span class="material-icons">history</span>No days saved yet.</div>'; return; }
+    var m = settings();
+    $('historyList').innerHTML = idx.map(function (d) {
+      var log = store.get('temp_log_' + d, {}), recs = log.records || [], pass = 0, fail = 0, open = 0;
+      recs.forEach(function (r) {
+        var c = r.coreTemp == null ? null : r.coreTemp >= m.coreMin, t = r.t1Temp == null ? null : r.t1Temp >= m.t1Min;
+        if (c === false || t === false) { fail++; if (!String(r.note || '').trim()) open++; } else if (c && t) pass++;
       });
-      renderProducts();
-      updateStats();
-      saveDayLog(false);
-      showToast("🎲 Core temperatures randomized (200°C – 210°C)");
-    }
+      var done = pass + fail, ico = open ? 'red' : done === recs.length && recs.length ? 'green' : 'grey';
+      var icon = open ? 'priority_high' : done === recs.length && recs.length ? 'task_alt' : 'pending';
+      return '<div class="list-item" role="button" tabindex="0"><span class="ico ' + ico + '"><span class="material-icons">' + icon + '</span></span>' +
+        '<div class="li-text"><b>' + esc(niceDate(d, true)) + (d === todayIso() ? ' · Today' : '') + '</b><small>' + done + '/' + recs.length + ' checked' +
+        (fail ? ' · ' + fail + ' too low' + (open ? ' (' + open + ' without action)' : '') : '') + (log.checkedBy ? ' · ' + esc(log.checkedBy) : '') + '</small></div>' +
+        '<button class="btn ghost sm" type="button" data-open="' + esc(d) + '">Open</button></div>';
+    }).join('');
+  }
 
-    function autofillAllT1() {
-      currentRecords.forEach(item => {
-        // Integer between 81 and 100 inclusive
-        item.t1Temp = Math.floor(81 + Math.random() * 20);
+  function renderProducts() {
+    var c = catalog(), html = '', groups = [];
+    c.forEach(function (p) { if (groups.indexOf(p.category) < 0) groups.push(p.category); });
+    groups.forEach(function (g) {
+      html += '<div class="group-title" style="padding-left:0">' + esc(g) + '</div>';
+      c.filter(function (p) { return p.category === g; }).forEach(function (p) {
+        html += '<div class="list-item"><span class="ico orange"><span class="material-icons">restaurant</span></span><div class="li-text"><b>' + esc(titleCase(p.name)) + '</b></div>' +
+          '<button class="icon-btn" type="button" data-edit="' + esc(p.id) + '" aria-label="Edit ' + esc(p.name) + '"><span class="material-icons">edit</span></button></div>';
       });
-      renderProducts();
-      updateStats();
-      saveDayLog(false);
-      showToast("🎲 T1 temperatures randomized (81°C – 100°C)");
-    }
+    });
+    $('productAdminList').innerHTML = html || '<div class="empty">No products yet.</div>';
+    var m = settings();
+    $('minCore').value = m.coreMin; $('minT1').value = m.t1Min;
+  }
 
-    function autofillAllBoth() {
-      currentRecords.forEach(item => {
-        item.coreTemp = Math.floor(200 + Math.random() * 11);
-        item.t1Temp = Math.floor(81 + Math.random() * 20);
+  $('btnSaveMins').addEventListener('click', function () {
+    var c = parseInt($('minCore').value, 10), t = parseInt($('minT1').value, 10);
+    if (!isFinite(c) || !isFinite(t)) return toast('Enter both minimums', 'error');
+    store.set('temp_settings', { coreMin: c, t1Min: t });
+    renderAll(); toast('Minimums saved');
+  });
+
+  /* ---------- product editor ---------- */
+  var editing = null;
+  function openProduct(id) {
+    var c = catalog(), p = null;
+    for (var i = 0; i < c.length; i++) if (c[i].id === id) p = c[i];
+    if (!p && id) p = find(id);
+    editing = p ? p.id : null;
+    $('psTitle').textContent = p ? 'Edit product' : 'Add product';
+    $('psName').value = p ? p.name : '';
+    $('psCat').value = p ? p.category : (S.cat !== 'All' ? S.cat : '');
+    $('psDelete').hidden = !p;
+    var cats = []; c.forEach(function (x) { if (cats.indexOf(x.category) < 0) cats.push(x.category); });
+    $('catList').innerHTML = cats.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    openSheet('productSheet');
+    setTimeout(function () { $('psName').focus(); }, 60);
+  }
+  $('btnAddProduct').addEventListener('click', function () { openProduct(null); });
+  $('psSave').addEventListener('click', function () {
+    var name = $('psName').value.trim(), cat = $('psCat').value.trim() || 'Other';
+    if (!name) { $('psName').focus(); return toast('Give the product a name', 'error'); }
+    var c = catalog();
+    if (editing) {
+      c.forEach(function (p) { if (p.id === editing) { p.name = name; p.category = cat; } });
+      var r = find(editing); if (r) { r.name = name; r.category = cat; }
+    } else {
+      var id = 'prod_' + Date.now();
+      c.push({ id: id, name: name, category: cat });
+      S.records.push(blank({ id: id, name: name, category: cat }));
+    }
+    saveCatalog(c); changed(); closeSheets(); renderAll(); renderProducts();
+    toast(editing ? 'Product updated' : 'Product added');
+  });
+  $('psDelete').addEventListener('click', function () {
+    if (!editing || !confirm('Remove "' + $('psName').value + '" from the check sheet? Days already saved keep their readings.')) return;
+    saveCatalog(catalog().filter(function (p) { return p.id !== editing; }));
+    var r = find(editing);
+    if (r && r.coreTemp == null && r.t1Temp == null) S.records = S.records.filter(function (x) { return x.id !== editing; });
+    changed(); closeSheets(); renderAll(); renderProducts(); toast('Product removed');
+  });
+
+  /* ---------- sheets, theme, toast ---------- */
+  function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheets() { Array.prototype.forEach.call(document.querySelectorAll('.overlay'), function (o) { o.hidden = true; }); document.body.style.overflow = ''; }
+  Array.prototype.forEach.call(document.querySelectorAll('.overlay'), function (o) { o.addEventListener('click', function (e) { if (e.target === o) closeSheets(); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
+
+  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); $('themeIcon').textContent = t === 'dark' ? 'light_mode' : 'dark_mode'; }
+  applyTheme(store.get('temp_theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('btnTheme').addEventListener('click', function () { var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; store.set('temp_theme', t); applyTheme(t); });
+
+  var toastTimer;
+  function toast(msg, kind) {
+    $('toastText').textContent = msg;
+    $('toast').firstElementChild.textContent = kind === 'error' ? 'error' : 'check_circle';
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- export ---------- */
+  $('btnExport').addEventListener('click', function () { $('exSub').textContent = niceDate(S.date, true) + (S.by ? ' · checked by ' + S.by : ''); openSheet('exportSheet'); });
+  $('btnExportAll').addEventListener('click', exportAll);
+
+  function resultText(r) {
+    var e = evalRec(r);
+    return { todo: 'Not checked', part: 'Incomplete', pass: 'Pass', fail: 'Below minimum' }[e.state];
+  }
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function download(text, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function rowCsv(d, by, r) {
+    return [d, by, r.name, r.category, r.coreTemp == null ? '' : r.coreTemp, timeOf(r.coreAt), r.t1Temp == null ? '' : r.t1Temp, timeOf(r.t1At), resultText(r), r.note || '']
+      .map(csvCell).join(',');
+  }
+  var HEAD = ['Date', 'Checked by', 'Product', 'Category', 'Core (°C)', 'Core time', 'T1 (°C)', 'T1 time', 'Result', 'Corrective action'].map(csvCell).join(',');
+
+  $('exCsv').addEventListener('click', function () {
+    save();
+    var m = settings();
+    var lines = [csvCell('Temperature check sheet') + ',' + csvCell(niceDate(S.date, true)), csvCell('Minimums') + ',' + csvCell('Core ' + m.coreMin + '°C, T1 ' + m.t1Min + '°C'), '', HEAD];
+    S.records.forEach(function (r) { lines.push(rowCsv(S.date, S.by, r)); });
+    download(lines.join('\r\n'), 'Temperature_checks_' + S.date + '.csv');
+    closeSheets(); toast('Spreadsheet downloaded');
+  });
+
+  function exportAll() {
+    save();
+    var idx = store.get('temp_history_index', []);
+    if (!idx.length) return toast('No days saved yet', 'error');
+    var lines = [HEAD];
+    idx.slice().sort().forEach(function (d) {
+      var log = store.get('temp_log_' + d, {});
+      (log.records || []).forEach(function (r) { lines.push(rowCsv(d, log.checkedBy || '', r)); });
+    });
+    download(lines.join('\r\n'), 'Temperature_checks_all_' + todayIso() + '.csv');
+    closeSheets(); toast('All days downloaded');
+  }
+  $('exAll').addEventListener('click', exportAll);
+
+  $('exPdf').addEventListener('click', function () {
+    save();
+    var m = settings(), c = counts(), groups = [];
+    S.records.forEach(function (r) { if (groups.indexOf(r.category) < 0) groups.push(r.category); });
+    var rows = '';
+    groups.forEach(function (g) {
+      rows += '<tr class="cat"><td colspan="7">' + esc(g) + '</td></tr>';
+      S.records.filter(function (r) { return r.category === g; }).forEach(function (r) {
+        var e = evalRec(r);
+        rows += '<tr><td>' + esc(titleCase(r.name)) + '</td>' +
+          '<td class="num' + (e.core === false ? ' fail' : '') + '">' + (r.coreTemp == null ? '—' : r.coreTemp + '°C') + '</td><td class="num">' + timeOf(r.coreAt) + '</td>' +
+          '<td class="num' + (e.t1 === false ? ' fail' : '') + '">' + (r.t1Temp == null ? '—' : r.t1Temp + '°C') + '</td><td class="num">' + timeOf(r.t1At) + '</td>' +
+          '<td>' + resultText(r) + '</td><td>' + esc(r.note || '') + '</td></tr>';
       });
-      renderProducts();
-      updateStats();
-      saveDayLog(false);
-      showToast("⚡ Autofilled both Core & T1 temperatures!");
-    }
-
-    function clearAllTemps() {
-      if (confirm("Reset all temperature readings for today?")) {
-        currentRecords.forEach(item => {
-          item.coreTemp = null;
-          item.t1Temp = null;
-        });
-        renderProducts();
-        updateStats();
-        saveDayLog(false);
-        showToast("Cleared all temperature inputs");
-      }
-    }
-
-    function randomizeSingleCore(id) {
-      const item = currentRecords.find(p => p.id === id);
-      if (item) {
-        item.coreTemp = Math.floor(200 + Math.random() * 11);
-        const input = document.getElementById("core_" + id);
-        if (input) input.value = item.coreTemp;
-        updateRowStatus(id);
-        updateStats();
-        markUnsaved();
-      }
-    }
-
-    function randomizeSingleT1(id) {
-      const item = currentRecords.find(p => p.id === id);
-      if (item) {
-        item.t1Temp = Math.floor(81 + Math.random() * 20);
-        const input = document.getElementById("t1_" + id);
-        if (input) input.value = item.t1Temp;
-        updateRowStatus(id);
-        updateStats();
-        markUnsaved();
-      }
-    }
-
-    function onCoreInput(id, val) {
-      const item = currentRecords.find(p => p.id === id);
-      if (item) {
-        item.coreTemp = val.trim() === "" ? null : parseInt(val, 10);
-        updateRowStatus(id);
-        updateStats();
-        markUnsaved();
-      }
-    }
-
-    function onT1Input(id, val) {
-      const item = currentRecords.find(p => p.id === id);
-      if (item) {
-        item.t1Temp = val.trim() === "" ? null : parseInt(val, 10);
-        updateRowStatus(id);
-        updateStats();
-        markUnsaved();
-      }
-    }
-
-    function updateRowStatus(id) {
-      const item = currentRecords.find(p => p.id === id);
-      if (!item) return;
-
-      const badge = document.getElementById("badge_" + id);
-      if (!badge) return;
-
-      const corePass = item.coreTemp !== null && item.coreTemp >= 200;
-      const t1Pass = item.t1Temp !== null && item.t1Temp >= 81;
-      const hasAny = item.coreTemp !== null || item.t1Temp !== null;
-
-      if (!hasAny) {
-        badge.className = "badge badge-pending";
-        badge.textContent = "Pending";
-      } else if (corePass && t1Pass) {
-        badge.className = "badge badge-pass";
-        badge.textContent = "PASS";
-      } else {
-        badge.className = "badge badge-fail";
-        badge.textContent = "CHECK";
-      }
-    }
-
-    function updateStats() {
-      const total = currentRecords.length;
-      const recorded = currentRecords.filter(r => r.coreTemp !== null || r.t1Temp !== null).length;
-      const compliant = currentRecords.filter(r => r.coreTemp !== null && r.coreTemp >= 200 && r.t1Temp !== null && r.t1Temp >= 81).length;
-
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statRecorded").textContent = `${recorded} / ${total}`;
-      document.getElementById("statCompliant").textContent = compliant;
-      document.getElementById("statPassRate").textContent = total > 0 ? Math.round((compliant / total) * 100) + "%" : "0%";
-    }
-
-    // Render Products List
-    function renderProducts() {
-      const search = (document.getElementById("searchInput").value || "").toLowerCase();
-      const container = document.getElementById("productsList");
-
-      const filtered = currentRecords.filter(item => {
-        const matchSearch = item.name.toLowerCase().includes(search) || item.category.toLowerCase().includes(search);
-        const matchCat = activeCategory === "All" || item.category === activeCategory;
-        return matchSearch && matchCat;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">No products match your search.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const corePass = item.coreTemp !== null && item.coreTemp >= 200;
-        const t1Pass = item.t1Temp !== null && item.t1Temp >= 81;
-        const hasAny = item.coreTemp !== null || item.t1Temp !== null;
-
-        let badgeClass = "badge-pending";
-        let badgeText = "Pending";
-        if (hasAny) {
-          if (corePass && t1Pass) {
-            badgeClass = "badge-pass";
-            badgeText = "PASS";
-          } else {
-            badgeClass = "badge-fail";
-            badgeText = "CHECK";
-          }
-        }
-
-        const coreVal = item.coreTemp !== null ? Math.round(item.coreTemp) : "";
-        const t1Val = item.t1Temp !== null ? Math.round(item.t1Temp) : "";
-
-        return `
-          <div class="product-row" id="row_${item.id}">
-            <div class="product-info">
-              <div class="product-name-row">
-                <span class="product-name">${item.name}</span>
-                <button class="edit-btn" onclick="openEditProductModal('${item.id}')" title="Edit product name and category">✏️ Edit</button>
-              </div>
-              <span class="product-cat">${item.category}</span>
-            </div>
-
-            <div class="temp-input-box">
-              <div class="temp-label">
-                <span>Core (≥200°C)</span>
-                <span style="color: ${corePass ? 'var(--secondary)' : (item.coreTemp ? 'var(--danger)' : 'var(--text-muted)')}; font-weight: 700;">
-                  ${item.coreTemp !== null ? (corePass ? '✓ OK' : '✗ Low') : ''}
-                </span>
-              </div>
-              <div class="input-group">
-                <input type="number" step="1" id="core_${item.id}" class="temp-input" value="${coreVal}" placeholder="205" oninput="onCoreInput('${item.id}', this.value)">
-                <button class="dice-btn" title="Randomize Core (200-210°C whole number)" onclick="randomizeSingleCore('${item.id}')">🎲</button>
-              </div>
-            </div>
-
-            <div class="temp-input-box">
-              <div class="temp-label">
-                <span>T1 (≥81°C)</span>
-                <span style="color: ${t1Pass ? 'var(--secondary)' : (item.t1Temp ? 'var(--danger)' : 'var(--text-muted)')}; font-weight: 700;">
-                  ${item.t1Temp !== null ? (t1Pass ? '✓ OK' : '✗ Low') : ''}
-                </span>
-              </div>
-              <div class="input-group">
-                <input type="number" step="1" id="t1_${item.id}" class="temp-input" value="${t1Val}" placeholder="88" oninput="onT1Input('${item.id}', this.value)">
-                <button class="dice-btn" title="Randomize T1 (81-100°C whole number)" onclick="randomizeSingleT1('${item.id}')">🎲</button>
-              </div>
-            </div>
-
-            <div>
-              <span id="badge_${item.id}" class="badge ${badgeClass}">${badgeText}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderCategoryPills() {
-      const categoriesSet = new Set(["All"]);
-      currentRecords.forEach(r => {
-        if (r.category) categoriesSet.add(r.category);
-      });
-      const categories = Array.from(categoriesSet);
-      const container = document.getElementById("categoryPills");
-      container.innerHTML = categories.map(cat => `
-        <button class="pill ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat}')">${cat}</button>
-      `).join("");
-    }
-
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderCategoryPills();
-      renderProducts();
-    }
-
-    /* EDIT PRODUCT MODAL */
-    function openEditProductModal(id) {
-      const item = currentRecords.find(p => p.id === id);
-      if (!item) return;
-
-      document.getElementById("editProductId").value = item.id;
-      document.getElementById("editProductName").value = item.name;
-      document.getElementById("editProductCategory").value = item.category;
-
-      document.getElementById("editProductModal").classList.add("open");
-    }
-
-    function closeEditProductModal() {
-      document.getElementById("editProductModal").classList.remove("open");
-    }
-
-    function saveEditedProduct() {
-      const id = document.getElementById("editProductId").value;
-      const newName = document.getElementById("editProductName").value.trim();
-      const newCat = document.getElementById("editProductCategory").value.trim() || "Standard";
-
-      if (!newName) {
-        alert("Product name cannot be empty");
-        return;
-      }
-
-      // Update current day
-      const item = currentRecords.find(p => p.id === id);
-      if (item) {
-        item.name = newName;
-        item.category = newCat;
-      }
-
-      // Update master catalog
-      const catalog = getProductCatalog();
-      const catItem = catalog.find(p => p.id === id);
-      if (catItem) {
-        catItem.name = newName;
-        catItem.category = newCat;
-      } else {
-        catalog.push({ id, name: newName, category: newCat });
-      }
-      saveProductCatalog(catalog);
-
-      closeEditProductModal();
-      renderCategoryPills();
-      renderProducts();
-      saveDayLog(false);
-      showToast(`Updated "${newName}"`);
-    }
-
-    function deleteCurrentProduct() {
-      const id = document.getElementById("editProductId").value;
-      const item = currentRecords.find(p => p.id === id);
-      const name = item ? item.name : "Product";
-
-      if (confirm(`Are you sure you want to delete "${name}" from this sheet and catalog?`)) {
-        currentRecords = currentRecords.filter(p => p.id !== id);
-
-        const catalog = getProductCatalog().filter(p => p.id !== id);
-        saveProductCatalog(catalog);
-
-        closeEditProductModal();
-        renderCategoryPills();
-        renderProducts();
-        updateStats();
-        saveDayLog(false);
-        showToast(`Deleted "${name}"`);
-      }
-    }
-
-    /* ADD PRODUCT MODAL */
-    function openAddProductModal() {
-      document.getElementById("newProductName").value = "";
-      document.getElementById("newProductCategory").value = "Fry Food";
-      document.getElementById("addProductModal").classList.add("open");
-    }
-
-    function closeAddProductModal() {
-      document.getElementById("addProductModal").classList.remove("open");
-    }
-
-    function submitNewProduct() {
-      const name = document.getElementById("newProductName").value.trim();
-      const cat = document.getElementById("newProductCategory").value.trim() || "Fry Food";
-      if (!name) return;
-
-      const newId = "prod_" + Date.now();
-      const newProd = {
-        id: newId,
-        name: name,
-        category: cat,
-        coreTemp: null,
-        t1Temp: null
-      };
-
-      currentRecords.push(newProd);
-
-      // Save to master catalog
-      const catalog = getProductCatalog();
-      catalog.push({ id: newId, name: name, category: cat });
-      saveProductCatalog(catalog);
-
-      closeAddProductModal();
-      renderCategoryPills();
-      renderProducts();
-      updateStats();
-      saveDayLog(false);
-      showToast(`Added "${name}"`);
-    }
-
-    // Modal open/close helpers
-    function openExportModal() { document.getElementById("exportModal").classList.add("open"); }
-    function closeExportModal() { document.getElementById("exportModal").classList.remove("open"); }
-    function openGitHubModal() { document.getElementById("githubModal").classList.add("open"); }
-    function closeGitHubModal() { document.getElementById("githubModal").classList.remove("open"); }
-
-    function openHistoryModal() {
-      const container = document.getElementById("historyList");
-      const historyIndex = JSON.parse(localStorage.getItem("temp_history_index") || "[]");
-      if (historyIndex.length === 0) {
-        container.innerHTML = `<p style="padding: 16px; color: var(--text-muted); text-align: center;">No history logs recorded yet.</p>`;
-      } else {
-        container.innerHTML = historyIndex.map(date => {
-          return `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;">
-              <div>
-                <strong>${date}</strong>
-              </div>
-              <button class="btn btn-outline" style="padding: 4px 10px; font-size: 0.75rem;" onclick="loadHistoricDate('${date}')">
-                Open Day
-              </button>
-            </div>
-          `;
-        }).join("");
-      }
-      document.getElementById("historyModal").classList.add("open");
-    }
-
-    function closeHistoryModal() { document.getElementById("historyModal").classList.remove("open"); }
-
-    function loadHistoricDate(date) {
-      document.getElementById("logDate").value = date;
-      loadDateLog(date);
-      closeHistoryModal();
-    }
-
-    /* CSV and PDF Exports */
-    function csvEscape(val) {
-      if (val === null || val === undefined) return '""';
-      const clean = String(val).replace(/"/g, '""');
-      return `"${clean}"`;
-    }
-
-    function exportToCsv() {
-      const date = document.getElementById("logDate").value;
-      const checkedBy = document.getElementById("checkedBy").value || "Staff Member";
-      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const dateObj = new Date(date + "T00:00:00");
-      const dayOfWeek = isNaN(dateObj) ? "" : dayNames[dateObj.getDay()];
-
-      const total = currentRecords.length;
-      const recorded = currentRecords.filter(r => r.coreTemp !== null || r.t1Temp !== null).length;
-      const compliant = currentRecords.filter(r => r.coreTemp !== null && r.coreTemp >= 200 && r.t1Temp !== null && r.t1Temp >= 81).length;
-      const nonCompliant = recorded - compliant;
-      const passRate = total > 0 ? Math.round((compliant / total) * 100) : 0;
-      const auditStatus = (compliant === total && total > 0) ? "PASSED" : (recorded === 0 ? "PENDING" : "ATTENTION REQUIRED");
-
-      let csv = "";
-      csv += "================================================================================\n";
-      csv += "** DAILY FOOD TEMPERATURE COMPLIANCE REPORT **\n";
-      csv += "================================================================================\n\n";
-
-      csv += "** SECTION 1: AUDIT INFORMATION **\n";
-      csv += `"Audit Date:",${csvEscape(date)}\n`;
-      csv += `"Day of Week:",${csvEscape(dayOfWeek)}\n`;
-      csv += `"Checked By:",${csvEscape(checkedBy)}\n`;
-      csv += `"Compliance Standard:",${csvEscape("Core Temp >= 200°C | T1 Temp >= 81°C")}\n\n`;
-
-      csv += "================================================================================\n";
-      csv += "** SECTION 2: AUDIT SUMMARY & COMPLIANCE METRICS **\n";
-      csv += "================================================================================\n";
-      csv += `"Total Products Audited:",${total}\n`;
-      csv += `"Readings Recorded:",${csvEscape(`${recorded} / ${total}`)}\n`;
-      csv += `"Fully Compliant Items:",${compliant}\n`;
-      csv += `"Non-Compliant Items:",${nonCompliant}\n`;
-      csv += `"Overall Pass Rate:",${csvEscape(`${passRate}%`)}\n`;
-      csv += `"Audit Outcome:",${csvEscape(auditStatus)}\n\n`;
-
-      csv += "================================================================================\n";
-      csv += "** SECTION 3: DETAILED PRODUCT TEMPERATURE LOG **\n";
-      csv += "================================================================================\n";
-      csv += "Product ID,Product Name,Category,Core Temp (°C),Core Status (>=200°C),T1 Temp (°C),T1 Status (>=81°C),Overall Result,Corrective Action / Notes\n";
-
-      // Group records by category for clarity
-      const categories = [];
-      currentRecords.forEach(r => {
-        if (!categories.includes(r.category)) categories.push(r.category);
-      });
-
-      categories.forEach(cat => {
-        csv += `\n** CATEGORY: ${cat.toUpperCase()} **,,,,,,,,\n`;
-        const items = currentRecords.filter(r => r.category === cat);
-        items.forEach(r => {
-          const core = r.coreTemp !== null ? Math.round(r.coreTemp) : "N/A";
-          const coreStatus = r.coreTemp !== null ? (r.coreTemp >= 200 ? "PASS" : "FAIL (<200°C)") : "NOT RECORDED";
-          const t1 = r.t1Temp !== null ? Math.round(r.t1Temp) : "N/A";
-          const t1Status = r.t1Temp !== null ? (r.t1Temp >= 81 ? "PASS" : "FAIL (<81°C)") : "NOT RECORDED";
-          const result = (r.coreTemp !== null && r.coreTemp >= 200 && r.t1Temp !== null && r.t1Temp >= 81) ? "PASS" : (r.coreTemp === null && r.t1Temp === null ? "PENDING" : "CHECK");
-
-          csv += `${csvEscape(r.id)},${csvEscape(r.name)},${csvEscape(r.category)},${core},${csvEscape(coreStatus)},${t1},${csvEscape(t1Status)},${csvEscape(result)},""\n`;
-        });
-      });
-
-      csv += "\n================================================================================\n";
-      csv += "** SECTION 4: SUPERVISOR SIGN-OFF & VERIFICATION **\n";
-      csv += "================================================================================\n";
-      csv += `"Staff / Inspector Signature:","________________________________________","Date:",${csvEscape(date)}\n`;
-      csv += `"Manager / Supervisor Signature:","________________________________________","Date:",${csvEscape(date)}\n`;
-      csv += `"Verification Declaration:",${csvEscape("I certify that all food temperatures recorded above were verified in accordance with statutory food safety and HACCP standards.")}\n`;
-      csv += "================================================================================\n";
-
-      downloadFile(csv, `Temperature_Report_${date}.csv`, "text/csv");
-      closeExportModal();
-      showToast("Downloaded CSV report");
-    }
-
-    function exportAllHistoryCsv() {
-      const historyIndex = JSON.parse(localStorage.getItem("temp_history_index") || "[]");
-      if (historyIndex.length === 0) {
-        exportToCsv();
-        return;
-      }
-
-      let csv = "";
-      csv += "================================================================================\n";
-      csv += "** HISTORICAL FOOD TEMPERATURE LOGS REPORT **\n";
-      csv += "================================================================================\n\n";
-
-      csv += "** SECTION 1: EXPORT DETAILS **\n";
-      csv += `"Export Generated:",${csvEscape(new Date().toLocaleString())}\n`;
-      csv += `"Total Logged Days:",${historyIndex.length}\n`;
-      csv += `"Target Standards:",${csvEscape("Core Temp >= 200°C | T1 Temp >= 81°C")}\n\n`;
-
-      csv += "================================================================================\n";
-      csv += "** SECTION 2: HISTORICAL LOG ENTRIES **\n";
-      csv += "================================================================================\n";
-      csv += "Date,Day,Checked By,Product ID,Product Name,Category,Core Temp (°C),Core Status,T1 Temp (°C),T1 Status,Overall Result,Notes\n";
-
-      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-      historyIndex.forEach(d => {
-        const data = JSON.parse(localStorage.getItem("temp_log_" + d) || "{}");
-        const records = data.records || [];
-        const by = data.checkedBy || "Staff Member";
-        const dateObj = new Date(d + "T00:00:00");
-        const dayOfWeek = isNaN(dateObj) ? "" : dayNames[dateObj.getDay()];
-
-        csv += `\n** LOG DATE: ${d} (${dayOfWeek}) - INSPECTOR: ${by.toUpperCase()} **,,,,,,,,,,,\n`;
-
-        records.forEach(r => {
-          const core = r.coreTemp !== null ? Math.round(r.coreTemp) : "N/A";
-          const coreStatus = r.coreTemp !== null ? (r.coreTemp >= 200 ? "PASS" : "FAIL") : "N/A";
-          const t1 = r.t1Temp !== null ? Math.round(r.t1Temp) : "N/A";
-          const t1Status = r.t1Temp !== null ? (r.t1Temp >= 81 ? "PASS" : "FAIL") : "N/A";
-          const result = (r.coreTemp !== null && r.coreTemp >= 200 && r.t1Temp !== null && r.t1Temp >= 81) ? "PASS" : "CHECK";
-
-          csv += `${csvEscape(d)},${csvEscape(dayOfWeek)},${csvEscape(by)},${csvEscape(r.id)},${csvEscape(r.name)},${csvEscape(r.category)},${core},${csvEscape(coreStatus)},${t1},${csvEscape(t1Status)},${csvEscape(result)},""\n`;
-        });
-      });
-
-      csv += "\n================================================================================\n";
-      csv += "** END OF HISTORICAL REPORT **\n";
-      csv += "================================================================================\n";
-
-      downloadFile(csv, `All_Temperature_Logs_${getTodayString()}.csv`, "text/csv");
-      closeExportModal();
-      showToast("Downloaded Complete History CSV");
-    }
-
-    function exportToPdf() {
-      closeExportModal();
-      window.print();
-    }
-
-    function downloadFile(content, fileName, mimeType) {
-      // Add UTF-8 Byte Order Mark (\uFEFF) so Excel, Google Sheets & Numbers parse columns and quotes properly
-      const blob = new Blob(["\uFEFF" + content], { type: mimeType + ";charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = fileName;
-      link.click();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2500);
-    }
-
-    window.onload = init;
-  </script>
+    });
+    $('printArea').innerHTML = '<h1>Onestop Canterbury · Food temperature checks</h1>' +
+      '<div class="meta"><span><b>Date:</b> ' + esc(niceDate(S.date, true)) + '</span><span><b>Checked by:</b> ' + esc(S.by || '________________') + '</span>' +
+      '<span><b>Minimums:</b> Core ' + m.coreMin + '°C · T1 ' + m.t1Min + '°C</span><span><b>Checked:</b> ' + c.done + ' of ' + c.total + ' · ' + c.fail + ' below minimum</span></div>' +
+      '<table><thead><tr><th>Product</th><th>Core</th><th>Time</th><th>T1</th><th>Time</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="sign"><div>Staff signature</div><div>Manager signature</div></div>';
+    closeSheets();
+    setTimeout(function () { window.print(); }, 100);
+  });
+
+  /* ---------- start ---------- */
+  loadDay(todayIso()); // always opens on today; older days are under History
+  window.addEventListener('beforeunload', function () { clearTimeout(saveTimer); save(); });
+})();
+</script>
 </body>
 </html>
